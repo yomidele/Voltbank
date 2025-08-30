@@ -1,0 +1,34 @@
+:root{
+  --bg:#0b0f14; --panel:#101823; --text:#eaf2ff; --muted:#a6b6c6;
+  --brand:#63e6be; --brand2:#6aa7ff; --border:rgba(255,255,255,.1);
+  --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(11,15,20,.7);backdrop-filter:blur(10px)}
+.brand{font-weight:800;letter-spacing:.2px}
+nav a{color:var(--muted);text-decoration:none;margin-left:14px}
+nav a:hover{color:var(--text)}
+.container{width:min(1100px,92vw);margin:28px auto}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.inline{display:flex;gap:10px;flex-wrap:wrap}
+input,button{padding:12px;border-radius:10px;border:1px solid var(--border);background:#0f1621;color:var(--text)}
+button.btn{cursor:pointer;font-weight:700}
+button.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));border:none;color:#04101b}
+.hidden{display:none !important}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);margin:16px 0}
+.divider:before,.divider:after{content:"";height:1px;background:var(--border);flex:1}
+.account{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0 18px}
+table{width:100%;border-collapse:separate;border-spacing:0 8px}
+th,td{padding:10px;text-align:left}
+thead th{color:var(--muted);font-weight:700;font-size:.9rem}
+tbody tr{background:#0f1826;border:1px solid var(--border)}
+tbody tr td:first-child{border-radius:10px 0 0 10px}
+tbody tr td:last-child{border-radius:0 10px 10px 0}
+.muted{color:var(--muted)}
+.foot{color:var(--muted);text-align:center;padding:30px 0}
+#toast{position:fixed;right:14px;bottom:14px;display:grid;gap:10px;z-index:1000}
+.toast{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:#0f1826;font-weight:700}
+.toast.ok{outline:2px solid var(--brand)}
+.toast.err{outline:2px solid #ff6b6b}

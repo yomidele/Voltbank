@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>YOMI</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+      <h1 class="title">YOMI </h1>
+      <p id="currentTime"></p>
+      <script src="script.js"></script>
+  </body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>NovaBank — Savings & Accounts</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">🏦 NovaBank</div>
+    <nav>
+      <a href="#" id="nav-home">Home</a>
+      <a href="#" id="nav-dashboard" class="hidden">Dashboard</a>
+      <a href="#" id="nav-logout" class="hidden">Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Auth -->
+    <section id="auth" class="panel">
+      <h2>Create Account</h2>
+      <form id="registerForm" class="grid">
+        <input required id="rName" placeholder="Full name"/>
+        <input required id="rEmail" type="email" placeholder="Email"/>
+        <input required id="rPass" type="password" placeholder="Password (min 8)"/>
+        <button class="btn primary" type="submit">Register</button>
+      </form>
+
+      <div class="divider"><span>or</span></div>
+
+      <h2>Sign In</h2>
+      <form id="loginForm" class="grid">
+        <input required id="lEmail" type="email" placeholder="Email"/>
+        <input required id="lPass" type="password" placeholder="Password"/>
+        <button class="btn" type="submit">Login</button>
+      </form>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dash" class="panel hidden">
+      <h2>My Account</h2>
+      <div class="account">
+        <div><strong>Name:</strong> <span id="uName">—</span></div>
+        <div><strong>Email:</strong> <span id="uEmail">—</span></div>
+        <div><strong>Account #:</strong> <code id="uAcct">—</code></div>
+        <div><strong>Balance:</strong> <span id="uBal">$0.00</span></div>
+      </div>
+
+      <h3>Add Money</h3>
+      <form id="depositForm" class="inline">
+        <input id="depAmount" type="number" min="1" step="0.01" placeholder="Amount (e.g., 50)"/>
+        <button class="btn primary" type="submit">Deposit</button>
+      </form>
+
+      <h3>Recent Transactions</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Type</th><th>Amount</th><th>Balance After</th><th>Time</th></tr></thead>
+        <tbody id="txBody"><tr><td colspan="5" class="muted">No transactions yet</td></tr></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="foot">© <span id="year"></span> NovaBank (Demo)</footer>
+
+  <div id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

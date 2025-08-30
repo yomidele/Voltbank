@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>VoltBank - Online Banking</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0; padding: 0;
+    }
+    header {
+      background: #1e3a8a; color: white; padding: 16px;
+    }
+    header h1 { margin: 0; }
+    main { padding: 20px; }
+    .card {
+      background: white; padding: 20px; margin: 20px 0;
+      border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    input, select, button {
+      padding: 10px; margin: 6px 0;
+      border: 1px solid #ccc; border-radius: 6px;
+      width: 100%;
+    }
+    button {
+      background: #1e3a8a; color: white; border: none; cursor: pointer;
+    }
+    button:hover { background: #15307a; }
+    #dashboard { display: none; }
+    .flex { display: flex; gap: 20px; }
+    .half { flex: 1; }
+    .balance { font-size: 1.3rem; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>VoltBank</h1>
+    <p>Simple Online Banking Demo</p>
+  </header>
+
+  <main>
+    <!-- Registration/Login -->
+    <div id="auth" class="card">
+      <h2>Create Account / Login</h2>
+      <input type="text" id="username" placeholder="Username" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button onclick="register()">Register</button>
+      <button onclick="login()">Login</button>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="card">
+      <h2>Welcome, <span id="userDisplay"></span></h2>
+      <p>Account Number: <span id="acctNumber"></span></p>
+      <p class="balance">Balance: $<span id="balance">0.00</span></p>
+
+      <div class="flex">
+        <!-- Deposit -->
+        <div class="half card">
+          <h3>Deposit</h3>
+          <input type="number" id="depositAmt" placeholder="Amount">
+          <button onclick="deposit()">Deposit</button>
+        </div>
+
+        <!-- Withdraw -->
+        <div class="half card">
+          <h3>Withdraw</h3>
+          <input type="number" id="withdrawAmt" placeholder="Amount">
+          <button onclick="withdraw()">Withdraw</button>
+        </div>
+      </div>
+
+      <div class="flex">
+        <!-- Transfer to User -->
+        <div class="half card">
+          <h3>Transfer to User</h3>
+          <input type="text" id="transferUser" placeholder="Recipient Username">
+          <input type="number" id="transferAmt" placeholder="Amount">
+          <button onclick="transferUser()">Send</button>
+        </div>
+
+        <!-- Transfer to Bank -->
+        <div class="half card">
+          <h3>Transfer to External Bank</h3>
+          <input type="text" id="extBank" placeholder="Bank Name">
+          <input type="text" id="extAcct" placeholder="Account Number">
+          <input type="number" id="extAmt" placeholder="Amount">
+          <button onclick="transferBank()">Send</button>
+        </div>
+      </div>
+
+      <!-- Transaction History -->
+      <div class="card">
+        <h3>Transaction History</h3>
+        <table id="txTable">
+          <thead>
+            <tr><th>Date</th><th>Type</th><th>Details</th><th>Amount</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // In-memory user database
+    const users = {}; // { username: {password, accountNumber, balance, transactions: []}}
+    let currentUser = null;
+
+    function generateAcctNumber(){
+      return "9" + Math.floor(100000000 + Math.random()*900000000);
+    }
+
+    function register(){
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+      if(users[user]){
+        alert("User already exists. Please login.");
+        return;
+      }
+      users[user] = {
+        password: pass,
+        accountNumber: generateAcctNumber(),
+        balance: 0,
+        transactions: []
+      };
+      alert("Account created. Please login.");
+    }
+
+    function login(){
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+      if(!users[user] || users[user].password !== pass){
+        alert("Invalid login.");
+        return;
+      }
+      currentUser = users[user];
+      document.getElementById("auth").style.display="none";
+      document.getElementById("dashboard").style.display="block";
+      document.getElementById("userDisplay").textContent = user;
+      document.getElementById("acctNumber").textContent = currentUser.accountNumber;
+      updateUI();
+    }
+
+    function updateUI(){
+      document.getElementById("balance").textContent = currentUser.balance.toFixed(2);
+      const tbody = document.querySelector("#txTable tbody");
+      tbody.innerHTML = "";
+      currentUser.transactions.forEach(tx=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${tx.date}</td><td>${tx.type}</td><td>${tx.details}</td><td>${tx.amount}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addTx(type, details, amt){
+      currentUser.transactions.unshift({
+        date: new Date().toLocaleString(),
+        type, details, amount: "$"+amt.toFixed(2)
+      });
+      updateUI();
+    }
+
+    function deposit(){
+      const amt = parseFloat(document.getElementById("depositAmt").value);
+      if(amt>0){
+        currentUser.balance += amt;
+        addTx("Deposit", "Cash Deposit", amt);
+      }
+    }
+
+    function withdraw(){
+      const amt = parseFloat(document.getElementById("withdrawAmt").value);
+      if(amt>0 && amt <= currentUser.balance){
+        currentUser.balance -= amt;
+        addTx("Withdrawal", "Cash Withdrawal", amt);
+      } else alert("Insufficient funds.");
+    }
+
+    function transferUser(){
+      const recipient = document.getElementById("transferUser").value.trim();
+      const amt = parseFloat(document.getElementById("transferAmt").value);
+      if(!users[recipient]){ alert("Recipient not found."); return; }
+      if(amt>0 && amt <= currentUser.balance){
+        currentUser.balance -= amt;
+        users[recipient].balance += amt;
+        addTx("Transfer Out", "To "+recipient, amt);
+        users[recipient].transactions.unshift({
+          date: new Date().toLocaleString(),
+          type: "Transfer In",
+          details: "From "+document.getElementById("userDisplay").textContent,
+          amount: "$"+amt.toFixed(2)
+        });
+        updateUI();
+      } else alert("Insufficient funds.");
+    }
+
+    function transferBank(){
+      const bank = document.getElementById("extBank").value.trim();
+      const acct = document.getElementById("extAcct").value.trim();
+      const amt = parseFloat(document.getElementById("extAmt").value);
+      if(amt>0 && amt <= currentUser.balance){
+        currentUser.balance -= amt;
+        addTx("External Transfer", `To ${bank} - ${acct}`, amt);
+      } else alert("Insufficient funds.");
+    }
+  </script>
+</body>
+</html>
